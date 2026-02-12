@@ -173,10 +173,25 @@ const truncateText = ({
 const navigateTo = ({
   uid,
   type,
+  openInSidebar = false,
 }: {
   uid: string;
   type: LocationType;
+  openInSidebar?: boolean;
 }): void => {
+  if (openInSidebar) {
+    if (type === "page") {
+      window.roamAlphaAPI.ui.rightSidebar.addWindow({
+        window: { type: "outline", "page-uid": uid },
+      });
+    } else {
+      window.roamAlphaAPI.ui.rightSidebar.addWindow({
+        window: { type: "block", "block-uid": uid },
+      });
+    }
+    return;
+  }
+
   if (type === "page") {
     window.roamAlphaAPI.ui.mainWindow.openPage({ page: { uid } });
     return;
@@ -218,7 +233,7 @@ const createBreadcrumbElement = ({
     element.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();
-      navigateTo({ uid: item.uid, type: item.type });
+      navigateTo({ uid: item.uid, type: item.type, openInSidebar: event.shiftKey });
     });
   }
 
